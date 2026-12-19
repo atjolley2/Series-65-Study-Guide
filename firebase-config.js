@@ -1,13 +1,8 @@
-// Paste your Firebase web app config here to turn on shared progress in Firestore.
-// Firebase console > Project settings > Your apps > Web app > "Config".
-// Leave it as null and progress is saved only on each device.
-//
-// window.FIREBASE_CONFIG = {
-//   apiKey: "...",
-//   authDomain: "your-project.firebaseapp.com",
-//   projectId: "your-project",
-//   storageBucket: "...",
-//   messagingSenderId: "...",
-//   appId: "..."
-// };
-window.FIREBASE_CONFIG = null;
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCEJWCKGoOxrUO5revXp5J4FFXfvZJWTaI",
+  authDomain: "series-65-study-guide.firebaseapp.com",
+  projectId: "series-65-study-guide",
+  storageBucket: "series-65-study-guide.firebasestorage.app",
+  messagingSenderId: "1066388522010",
+  appId: "1:1066388522010:web:03aa447a19251e54cd3da3"
+};
