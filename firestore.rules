@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // The app has no real login (just a name and a 4-digit code checked in the browser),
+    // so anyone who has the site address can read and change study progress.
+    // Nothing outside "profiles" can be touched.
+    match /profiles/{profileId} {
+      allow read, write: if true;
+      match /{rest=**} {
+        allow read, write: if true;
+      }
+    }
+  }
+}
