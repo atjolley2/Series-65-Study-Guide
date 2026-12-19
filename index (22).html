@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Series 65 practice</title>
+<meta name="claude:search" content="A phone-friendly practice quiz app for the Series 65 exam. Pick who is studying, then answer multiple-choice questions grouped by the four exam sections and their units, with a plain-language explanation after each answer. Tracks each person's progress and missed questions separately. Flashcard-style exam prep, question bank, study tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one narrow column sized for a phone; ledger-blue ink on cool paper, one cobalt accent, green/red only for right/wrong. */
+:root{--bg:#f3f5f9;--card:#ffffff;--ink:#16213a;--muted:#5d6880;--line:#d9dfea;--accent:#1f4fd8;--accent-ink:#ffffff;--soft:#e6ecfb;--good:#13795b;--good-bg:#e2f4ec;--bad:#b3362b;--bad-bg:#fbe7e4;--display:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;--body:"IBM Plex Sans","Segoe UI",Roboto,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1524;--card:#182036;--ink:#e9edf7;--muted:#9aa6c0;--line:#2b3654;--accent:#7fa2ff;--accent-ink:#0b1226;--soft:#212d4d;--good:#58d0a4;--good-bg:#12352b;--bad:#ff8f84;--bad-bg:#40201d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1524;--card:#182036;--ink:#e9edf7;--muted:#9aa6c0;--line:#2b3654;--accent:#7fa2ff;--accent-ink:#0b1226;--soft:#212d4d;--good:#58d0a4;--good-bg:#12352b;--bad:#ff8f84;--bad-bg:#40201d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;line-height:1.15}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:560px;margin:0 auto;padding:16px 16px 96px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em}
+.brand small{display:block;font-family:var(--body);font-weight:400;font-size:13px;color:var(--muted);letter-spacing:0}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-weight:600;font-size:15px;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.muted{color:var(--muted);font-size:14px}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.big{font-family:var(--display);font-weight:800;font-size:34px;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{flex:1 1 150px;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;padding:10px 14px;text-align:center}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:default}
+.sec{padding:0;overflow:hidden}
+.sec summary{list-style:none;padding:16px;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start}
+.sec summary::-webkit-details-marker{display:none}
+.num{width:34px;height:34px;border-radius:9px;background:var(--soft);color:var(--accent);font-family:var(--display);font-weight:800;display:grid;place-items:center}
+.sec h3{font-size:17px}
+.pct{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+.units{border-top:1px solid var(--line);display:flex;flex-direction:column}
+.unit{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:13px 16px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;width:100%;min-height:52px}
+.unit:last-child{border-bottom:0}
+.unit b{font-weight:600}
+.unit span{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px;white-space:nowrap}
+.unit.all{color:var(--accent);font-weight:600}
+.names{display:flex;flex-direction:column;gap:10px}
+.name{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;text-align:left;width:100%}
+.name span{font-weight:400;color:var(--muted);font-size:14px}
+.add{display:flex;gap:10px}
+.add input{flex:1;min-width:0;min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:0 14px}
+.add .btn{flex:0 0 auto}
+.qhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.x{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:0 14px;font-weight:600}
+.count{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums}
+.tag{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.q{font-size:19px;font-weight:500;line-height:1.4;margin:6px 0 0}
+.stmts{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.stmts li{display:grid;grid-template-columns:2.2em 1fr;gap:4px}
+.stmts li b{font-family:var(--display)}
+.choices{display:flex;flex-direction:column;gap:10px}
+.choice{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;text-align:left;width:100%;min-height:56px;padding:14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+.choice .l{width:28px;height:28px;border-radius:8px;background:var(--soft);color:var(--accent);font-family:var(--display);font-weight:700;display:grid;place-items:center;font-size:15px}
+.choice.right{border-color:var(--good);background:var(--good-bg)}
+.choice.right .l{background:var(--good);color:var(--card)}
+.choice.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.choice.wrong .l{background:var(--bad);color:var(--card)}
+.choice:disabled{cursor:default;color:var(--ink)}
+.why{border-left:4px solid var(--accent)}
+.why.ok{border-left-color:var(--good)}
+.why.no{border-left-color:var(--bad)}
+.why h3{font-size:17px;margin-bottom:6px}
+.why p{margin:0}
+.dock{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 16px 16px}
+.dock .btn{display:block;width:100%;max-width:528px;margin:0 auto}
+.missed{margin:10px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.add input.pin{font-family:var(--display);font-weight:700;font-size:24px;letter-spacing:.4em;text-align:center}
+.err{margin:0;color:var(--bad);font-size:15px;min-height:1.4em}
+.exam{padding:0;overflow:hidden}
+.exhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 16px 6px}
+.exhead h3{font-size:17px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+thead th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600;text-align:left;padding:6px 5px}
+thead th:first-child,tbody th,tfoot th{padding-left:14px;width:100%}
+tbody th,tfoot th{text-align:left;font-weight:600;padding:10px 5px;line-height:1.25}
+tbody th .muted{font-weight:400;font-size:13px}
+td{padding:10px 5px;vertical-align:middle;white-space:nowrap}
+td:last-child{padding-right:12px;text-align:right}
+tbody tr,tfoot tr{border-top:1px solid var(--line)}
+tfoot tr{background:var(--soft)}
+.n{font-variant-numeric:tabular-nums;font-weight:600}
+.sn{color:var(--accent);font-family:var(--display);font-weight:800;margin-right:2px}
+.pill{display:inline-block;min-width:2.9em;text-align:center;padding:3px 6px;border-radius:99px;background:var(--soft);color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums;font-size:14px}
+.pill.good{background:var(--good-bg);color:var(--good)}
+.pill.bad{background:var(--bad-bg);color:var(--bad)}
+.mini{min-height:40px;min-width:76px;padding:0 8px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:14px}
+.mini.solid{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.foot{text-align:center;font-size:13px;color:var(--muted)}
+</style>
+<main id="app"><p class="muted">Loading questions…</p></main>
+<script src="firebase-config.js"></script>
+<script src="questions.js"></script>
+<script>
+"use strict";
+var SECTIONS = window.SECTIONS || [], UNITS = window.UNITS || {}, QUESTIONS = window.QUESTIONS || [];
+var app = document.getElementById("app");
+var KEY = "series65.v1", EXAMS = 5, PASS = 71;
+// state.profiles[pid] = { name, pin (hash of the 4-digit code),
+//   a: { questionId: [timesCorrect, timesWrong, lastWasCorrect(1/0)] },       all-time record, used by topic practice
+//   x: { "exam-section": { t: lastChanged, r: { questionId: 1/0 } } } }         latest attempt of each practice exam section
+var state = { profiles: {}, current: null };
+var view = { name: "who" }, quiz = null, remote = null, remoteNote = "", lsOK = true;
+
+/* Split every section's questions evenly into 5 practice exams, spreading each unit across all five. */
+/* Two separate pools: TOPIC questions (t:1) are for topic practice only; the rest appear only inside practice exams. */
+var TOPIC=QUESTIONS.filter(function(q){return q.t}),EXAMQ=QUESTIONS.filter(function(q){return !q.t});
+SECTIONS.forEach(function(sec){var n=0;sec.units.forEach(function(u){EXAMQ.forEach(function(q){if(q.u===u){q.sec=sec.id;q.ex=n%EXAMS+1;n++}})})});
+function examQs(e,s){return EXAMQ.filter(function(q){return q.ex===e&&q.sec===s})}
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function emph(s){return esc(s).replace(/\b(EXCEPT|NOT|BEST|MOST|LEAST|LAST|HIGHEST|LOWEST|NO|WITHOUT|UNSYSTEMATIC|NONFINANCIAL|STATE)\b/g,"<b>$1</b>")}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function slug(n){return n.trim().toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)}
+/* The 4-digit code only keeps people out of each other's profiles by accident. It is not real security. */
+function pinHash(pid,pin){var s=pid+":"+pin,h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(16)}
+function fix(p){p.a=p.a||{};p.x=p.x||{};return p}
+
+function loadLocal(){try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&d.profiles)state=d}}catch(e){lsOK=false}
+  Object.keys(state.profiles).forEach(function(k){fix(state.profiles[k])})}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){lsOK=false}}
+function me(){return state.profiles[state.current]}
+
+/* ---------- shared storage (Claude artifact database; swapped for Firestore later) ---------- */
+function mergeAnswer(p,qid,r){var cur=p.a[qid];if(!cur||(r[0]+r[1])>(cur[0]+cur[1]))p.a[qid]=r}
+function soft(){if(view.name!=="quiz"&&view.name!=="pin")render()}
+/* Where shared progress lives: Firestore when firebase-config.js is filled in (your own hosting), otherwise the Claude page's database. */
+function loadScript(u){return new Promise(function(ok,no){var t=document.createElement("script");t.src=u;t.onload=ok;t.onerror=no;document.head.appendChild(t)})}
+function sharedDb(){
+  if(window.FIREBASE_CONFIG){var v="https://www.gstatic.com/firebasejs/10.14.1/";
+    return loadScript(v+"firebase-app-compat.js").then(function(){return loadScript(v+"firebase-firestore-compat.js")})
+      .then(function(){firebase.initializeApp(window.FIREBASE_CONFIG);return firebase.firestore()})}
+  if(window.claude&&window.claude.use)return window.claude.use("db");
+  return null;
+}
+function connectRemote(){
+  var src=sharedDb();
+  if(!src){remoteNote="Progress is saved on this device.";return}
+  var timer=setTimeout(function(){if(!remote){remoteNote="Progress is saved on this device.";soft()}},10000);
+  src.then(function(db){
+    clearTimeout(timer);
+    if(!db){remoteNote="Progress is saved on this device.";soft();return}
+    remote=db;
+    return db.collection("profiles").get().then(function(snap){
+      var onServer={};
+      (snap.docs||[]).forEach(function(d){var v=d.data()||{};if(!v.pid||!v.name)return;onServer[v.pid]=1;
+        var p=state.profiles[v.pid];
+        if(!p)p=state.profiles[v.pid]=fix({name:String(v.name)});
+        if(v.pin&&!p.pin)p.pin=String(v.pin)});
+      /* Upload profiles that were made on this device before shared storage was connected. */
+      Object.keys(state.profiles).forEach(function(pid){var p=state.profiles[pid];if(onServer[pid]||!p.pin)return;
+        pushProfile(pid);Object.keys(p.a).forEach(function(q){pushAnswer(pid,q)});Object.keys(p.x).forEach(function(k){pushExam(pid,k)})});
+      saveLocal();remoteNote="Progress syncs across your devices.";
+      if(state.current)pull(state.current);
+      soft();
+    });
+  }).catch(function(){remoteNote="Could not reach shared storage. Progress is saved on this device.";soft()});
+}
+function pull(pid){
+  if(!remote)return;
+  remote.collection("profiles/"+pid+"/answers").get().then(function(snap){
+    var p=state.profiles[pid];if(!p)return;
+    (snap.docs||[]).forEach(function(d){var v=d.data()||{};if(v.qid)mergeAnswer(p,String(v.qid),[+v.c||0,+v.w||0,v.l?1:0])});
+    saveLocal();soft();
+  }).catch(function(){});
+  remote.collection("profiles/"+pid+"/exams").get().then(function(snap){
+    var p=state.profiles[pid];if(!p)return;
+    (snap.docs||[]).forEach(function(d){var v=d.data()||{};if(!v.key||!v.r)return;var cur=p.x[v.key];
+      if(!cur||(+v.t||0)>(cur.t||0)){var r={};Object.keys(v.r).forEach(function(k){r[k]=v.r[k]?1:0});p.x[String(v.key)]={t:+v.t||0,r:r}}});
+    saveLocal();soft();
+  }).catch(function(){});
+}
+function pushProfile(pid){var p=state.profiles[pid];if(remote)remote.doc("profiles/"+pid).set({pid:pid,name:p.name,pin:p.pin||""}).catch(function(){})}
+function pushAnswer(pid,qid){if(!remote)return;var r=state.profiles[pid].a[qid];
+  remote.doc("profiles/"+pid+"/answers/"+qid).set({qid:qid,c:r[0],w:r[1],l:r[2]}).catch(function(){remoteNote="Last answer saved on this device only."})}
+function pushExam(pid,key){if(!remote)return;var x=state.profiles[pid].x[key];
+  remote.doc("profiles/"+pid+"/exams/"+key).set({key:key,t:x.t,r:x.r}).catch(function(){remoteNote="Last answer saved on this device only."})}
+
+/* ---------- stats ---------- */
+function stats(qs){var a=me().a,seen=0,right=0,missed=0,tries=0,hits=0;
+  qs.forEach(function(q){var r=a[q.id];if(r){seen++;tries+=r[0]+r[1];hits+=r[0];if(r[2])right++;else missed++}});
+  return {total:qs.length,seen:seen,right:right,missed:missed,acc:tries?Math.round(100*hits/tries):null}}
+function inUnits(us){return TOPIC.filter(function(q){return us.indexOf(q.u)>=0})}
+function sectionOf(u){for(var i=0;i<SECTIONS.length;i++)if(SECTIONS[i].units.indexOf(u)>=0)return SECTIONS[i];return null}
+/* Result of the latest attempt at one section of one practice exam. */
+function examStat(e,s){var x=me().x[e+"-"+s],r=x?x.r:{},qs=examQs(e,s),done=0,right=0;
+  qs.forEach(function(q){if(q.id in r){done++;if(r[q.id])right++}});
+  return {total:qs.length,done:done,right:right,pct:done?Math.round(100*right/done):null}}
+
+/* ---------- quiz ---------- */
+function startQuiz(pool,limit,label){
+  var a=me().a;
+  var ranked=shuffle(pool).sort(function(x,y){function k(q){var r=a[q.id];return !r?0:(r[2]?2:1)}return k(x)-k(y)});
+  var qs=ranked.slice(0,limit||ranked.length);
+  if(!qs.length)return;
+  quiz={label:label,qs:shuffle(qs),i:0,right:0,missed:[],order:null,picked:null};
+  view={name:"quiz"};render();
+}
+/* Start, continue, or retake a practice exam (s = one section, or 0 for the whole exam). */
+function startExam(e,s){
+  var secs=s?[s]:SECTIONS.map(function(x){return x.id}),p=me(),left=[],all=[];
+  secs.forEach(function(id){var x=p.x[e+"-"+id],r=x?x.r:{};examQs(e,id).forEach(function(q){all.push(q);if(!(q.id in r))left.push(q)})});
+  var retake=!left.length;
+  quiz={label:"Practice exam "+e+(s?" · Section "+s:""),qs:shuffle(retake?all:left),i:0,right:0,missed:[],order:null,picked:null,
+        exam:e,reset:retake?secs.map(function(id){return e+"-"+id}):null};
+  view={name:"quiz"};render();
+}
+function answer(idx){
+  if(quiz.picked!==null)return;
+  var q=quiz.qs[quiz.i],ok=quiz.order[idx]===0;quiz.picked=idx;
+  var p=me(),r=p.a[q.id]||[0,0,0];r=[r[0]+(ok?1:0),r[1]+(ok?0:1),ok?1:0];p.a[q.id]=r;
+  if(ok)quiz.right++;else quiz.missed.push(q);
+  if(quiz.exam){var now=Date.now(),key=quiz.exam+"-"+q.sec;
+    if(quiz.reset){quiz.reset.forEach(function(k){p.x[k]={t:now,r:{}};if(k!==key)pushExam(state.current,k)});quiz.reset=null}
+    if(!p.x[key])p.x[key]={t:now,r:{}};
+    p.x[key].r[q.id]=ok?1:0;p.x[key].t=now;pushExam(state.current,key)}
+  saveLocal();pushAnswer(state.current,q.id);render();
+  var w=document.getElementById("why");if(w&&w.scrollIntoView)w.scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+
+/* ---------- views ---------- */
+function vWho(){
+  var ids=Object.keys(state.profiles).sort(function(a,b){return state.profiles[a].name.localeCompare(state.profiles[b].name)});
+  var h='<div class="top"><div class="brand">Series 65 practice<small>'+QUESTIONS.length+' questions with explanations</small></div></div>';
+  h+='<h1 style="font-size:28px">Who is studying?</h1>';
+  if(ids.length){h+='<div class="names">'+ids.map(function(id){var p=state.profiles[id],n=Object.keys(p.a).length;
+    return '<button class="name" data-pick="'+esc(id)+'">'+esc(p.name)+'<span>'+(n?n+' answered':'New')+'</span></button>'}).join("")+'</div>'}
+  else h+='<p class="muted" style="margin:0">Add your name to start. Each person gets their own progress and a 4-digit code.</p>';
+  h+='<form class="add" id="addForm"><input id="newName" maxlength="30" autocomplete="off" placeholder="Add a name" aria-label="Add a name"><button class="btn primary" type="submit">Add</button></form>';
+  h+='<p class="muted" id="addMsg" role="status" style="margin:0"></p>';
+  return h+foot();
+}
+function vPin(){
+  var p=state.profiles[view.pid],setting=!p||!p.pin,name=p?p.name:view.newName;
+  var h='<div class="top"><div class="brand">Series 65 practice</div><button class="chip" data-go="who">‹ Back</button></div>';
+  h+='<h1 style="font-size:28px">'+(setting?"Choose a 4-digit code":"Enter your code")+'</h1>';
+  h+='<p class="muted" style="margin:0">'+(setting?'You will type this code each time you open <b>'+esc(name)+'</b>, so nobody lands in your profile by accident. Pick something you will remember.':'Type the 4-digit code for <b>'+esc(name)+'</b>.')+'</p>';
+  h+='<form class="add" id="pinForm"><input id="pinInput" class="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" aria-label="4-digit code"><button class="btn primary" type="submit">'+(setting?"Save code":"Continue")+'</button></form>';
+  h+='<p class="err" id="pinMsg" role="status"></p>';
+  return h;
+}
+function pill(pct){return pct===null?'<span class="pill">–</span>':'<span class="pill '+(pct>=PASS?"good":"bad")+'">'+pct+'%</span>'}
+function examTable(e){
+  var tr=0,td=0,tt=0,rows=SECTIONS.map(function(sec){var s=examStat(e,sec.id);tr+=s.right;td+=s.done;tt+=s.total;
+    var act=!s.done?"Start":s.done<s.total?"Continue":"Retake";
+    return '<tr><th scope="row"><span class="sn">'+sec.id+'</span> '+esc(sec.short)+'<div class="muted">'+(s.done?s.done+' of '+s.total+' answered':s.total+' questions')+'</div></th>'+
+      '<td class="n">'+(s.done?s.right+'/'+s.done:'–')+'</td><td>'+pill(s.pct)+'</td>'+
+      '<td><button class="mini" data-exam="'+e+'" data-s="'+sec.id+'" aria-label="'+act+' section '+sec.id+' of practice exam '+e+'">'+act+'</button></td></tr>'}).join("");
+  var pct=td?Math.round(100*tr/td):null,act=!td?"Start":td<tt?"Continue":"Retake";
+  return '<div class="card exam"><div class="exhead"><h3>Practice exam '+e+'</h3><span class="muted">'+(td?td+' of '+tt+' answered':tt+' questions')+'</span></div>'+
+    '<div class="scroll"><table><thead><tr><th scope="col">Section</th><th scope="col">Right</th><th scope="col">Score</th><th scope="col"><span class="vh">Action</span></th></tr></thead><tbody>'+rows+'</tbody>'+
+    '<tfoot><tr><th scope="row">Whole exam</th><td class="n">'+(td?tr+'/'+td:'–')+'</td><td>'+pill(pct)+'</td><td><button class="mini solid" data-exam="'+e+'" data-s="0" aria-label="'+act+' all of practice exam '+e+'">'+act+'</button></td></tr></tfoot></table></div></div>';
+}
+function vHome(){
+  var p=me(),s=stats(TOPIC);
+  var h='<div class="top"><div class="brand">Series 65 practice</div><button class="chip" data-go="who" aria-label="Switch person">'+esc(p.name)+' ▾</button></div>';
+  h+='<div class="card"><div class="muted">Topic practice: questions you got right last time</div><div class="big">'+s.right+' <span class="muted" style="font-size:17px;font-weight:500">of '+s.total+'</span></div>'+
+     '<div class="bar"><i style="width:'+(100*s.right/s.total)+'%"></i></div>'+
+     '<div class="muted" style="margin-top:10px">'+s.seen+' answered · '+(s.acc===null?'no score yet':s.acc+'% correct overall')+'</div></div>';
+  h+='<div class="row"><button class="btn primary" data-quiz="mix">Quick 10 questions</button><button class="btn" data-quiz="missed"'+(s.missed?'':' disabled')+'>Review missed ('+s.missed+')</button></div>';
+  h+='<h2 style="font-size:20px;margin-top:6px">Study by topic</h2><p class="muted" style="margin:-8px 0 0">'+TOPIC.length+' practice questions that never appear in the practice exams.</p>';
+  SECTIONS.forEach(function(sec){var qs=inUnits(sec.units),t=stats(qs);
+    h+='<details class="card sec"'+(view.open===sec.id?' open':'')+' data-sec="'+sec.id+'"><summary><div class="num">'+sec.id+'</div><div><h3>'+esc(sec.name)+'</h3>'+
+       '<div class="muted">'+sec.weight+'% of the exam · '+sec.examQs+' exam questions</div><div class="bar"><i style="width:'+(t.total?100*t.right/t.total:0)+'%"></i></div></div>'+
+       '<div class="pct">'+t.right+'/'+t.total+'</div></summary><div class="units">'+
+       '<button class="unit all" data-quiz="sec" data-id="'+sec.id+'">Practice 10 from this section<span>›</span></button>'+
+       sec.units.map(function(u){var us=stats(inUnits([u]));
+         return '<button class="unit" data-quiz="unit" data-id="'+u+'"><div><div class="muted">Unit '+u+'</div><b>'+esc(UNITS[u])+'</b></div><span>'+us.right+'/'+us.total+' ›</span></button>'}).join("")+
+       '</div></details>'});
+  h+='<h2 style="font-size:20px;margin-top:6px">Practice exams</h2><p class="muted" style="margin:-8px 0 0">Five full exams with no repeated questions, kept separate from topic practice. Scores show your latest attempt only. Retaking a section replaces its old score. '+PASS+'% or better is passing.</p>';
+  for(var e=1;e<=EXAMS;e++)h+=examTable(e);
+  return h+foot();
+}
+function vQuiz(){
+  var q=quiz.qs[quiz.i];
+  if(!quiz.order)quiz.order=shuffle([0,1,2,3]);
+  var done=quiz.picked!==null,L="ABCD",correctAt=quiz.order.indexOf(0),sec=sectionOf(q.u);
+  var h='<div class="qhead"><button class="x" data-go="home">✕ '+(quiz.exam?"Save and quit":"Quit")+'</button><div class="count">'+(quiz.i+1)+' / '+quiz.qs.length+'</div></div>';
+  h+='<div class="bar" style="margin-top:0"><i style="width:'+(100*(quiz.i+(done?1:0))/quiz.qs.length)+'%"></i></div>';
+  h+='<div><div class="tag">Section '+(sec?sec.id:"")+' · Unit '+q.u+' · '+esc(UNITS[q.u])+'</div><p class="q">'+emph(q.q)+'</p>';
+  if(q.s)h+='<ol class="stmts">'+q.s.map(function(t,i){return '<li><b>'+["I","II","III","IV"][i]+'.</b><span>'+esc(t)+'</span></li>'}).join("")+'</ol>';
+  h+='</div><div class="choices">'+quiz.order.map(function(ci,idx){var cls="";
+      if(done){if(ci===0)cls=" right";else if(idx===quiz.picked)cls=" wrong"}
+      var mark=done?(ci===0?"✓":(idx===quiz.picked?"✕":L[idx])):L[idx];
+      return '<button class="choice'+cls+'" data-ans="'+idx+'"'+(done?" disabled":"")+'><span class="l">'+mark+'</span><span>'+esc(q.c[ci])+'</span></button>'}).join("")+'</div>';
+  if(done){var ok=quiz.picked===correctAt;
+    h+='<div class="card why '+(ok?"ok":"no")+'" id="why"><h3>'+(ok?"Correct":"Not quite. The answer is "+L[correctAt])+'</h3><p>'+esc(q.e)+'</p></div>';
+    h+='<div class="dock"><button class="btn primary" data-next="1">'+(quiz.i+1<quiz.qs.length?"Next question":"See results")+'</button></div>'}
+  return h;
+}
+function vDone(){
+  var n=quiz.qs.length,pct=Math.round(100*quiz.right/n);
+  var h='<div class="top"><div class="brand">'+esc(quiz.label)+'</div></div>';
+  h+='<div class="card"><div class="muted">This round</div><div class="big">'+quiz.right+' <span class="muted" style="font-size:17px;font-weight:500">of '+n+' · '+pct+'%</span></div>'+
+     '<div class="bar"><i style="width:'+pct+'%"></i></div><div class="muted" style="margin-top:10px">The real exam needs about '+PASS+'% to pass (92 of 130).</div></div>';
+  if(quiz.exam)h+=examTable(quiz.exam);
+  if(quiz.missed.length)h+='<div class="card"><h3 style="font-size:17px">Missed this round</h3><ul class="missed">'+quiz.missed.map(function(q){return '<li>'+esc(q.q)+'</li>'}).join("")+'</ul></div>';
+  var again=quiz.missed.length&&!quiz.exam;
+  h+='<div class="row">'+(again?'<button class="btn primary" data-quiz="again">Practice the ones I missed</button>':'')+'<button class="btn'+(again?'':' primary')+'" data-go="home">Back to home</button></div>';
+  return h;
+}
+function foot(){return '<p class="foot">'+esc(remoteNote||"Connecting…")+'</p>'}
+function render(){
+  if(view.name!=="who"&&view.name!=="pin"&&!me())view={name:"who"};
+  app.innerHTML=view.name==="who"?vWho():view.name==="pin"?vPin():view.name==="quiz"?vQuiz():view.name==="done"?vDone():vHome();
+  if(view.name==="pin"){var i=document.getElementById("pinInput");if(i)i.focus()}
+}
+function openProfile(pid){state.current=pid;saveLocal();pull(pid);view={name:"home"};render();window.scrollTo(0,0)}
+
+/* ---------- events ---------- */
+app.addEventListener("click",function(ev){
+  var t=ev.target.closest("button");if(!t)return;var d=t.dataset;
+  if(d.pick){view={name:"pin",pid:d.pick};render()}
+  else if(d.go){if(d.go==="who"){state.current=null;saveLocal()}view={name:d.go,open:view.open};render();window.scrollTo(0,0)}
+  else if(d.ans){answer(+d.ans)}
+  else if(d.next){quiz.i++;quiz.order=null;quiz.picked=null;if(quiz.i>=quiz.qs.length)view={name:"done"};render();window.scrollTo(0,0)}
+  else if(d.exam){startExam(+d.exam,+d.s);window.scrollTo(0,0)}
+  else if(d.quiz){var a=me().a;
+    if(d.quiz==="mix")startQuiz(TOPIC,10,"Quick 10");
+    else if(d.quiz==="missed")startQuiz(TOPIC.filter(function(q){return a[q.id]&&!a[q.id][2]}),20,"Missed questions");
+    else if(d.quiz==="sec"){var s=SECTIONS.filter(function(x){return x.id===+d.id})[0];startQuiz(inUnits(s.units),10,"Section "+s.id)}
+    else if(d.quiz==="unit")startQuiz(inUnits([+d.id]),10,"Unit "+d.id+" · "+UNITS[+d.id]);
+    else if(d.quiz==="again")startQuiz(quiz.missed,0,"Missed questions");
+    window.scrollTo(0,0)}
+});
+app.addEventListener("toggle",function(ev){var t=ev.target;if(t.dataset&&t.dataset.sec&&view.name==="home"){if(t.open)view.open=+t.dataset.sec;else if(view.open===+t.dataset.sec)view.open=null}},true);
+app.addEventListener("submit",function(ev){
+  ev.preventDefault();
+  if(ev.target.id==="addForm"){
+    var inp=document.getElementById("newName"),msg=document.getElementById("addMsg"),name=inp.value.trim(),id=slug(name);
+    if(!id){msg.textContent="Type a name with at least one letter or number.";return}
+    if(state.profiles[id]||!remote){view={name:"pin",pid:id,newName:name};render();return}
+    /* Check shared storage first so a name that already exists elsewhere keeps its code. */
+    msg.textContent="Checking…";
+    remote.doc("profiles/"+id).get().then(function(snap){
+      if(snap&&snap.exists){var v=snap.data()||{};state.profiles[id]=fix({name:String(v.name||name),pin:v.pin?String(v.pin):""});saveLocal()}
+      view={name:"pin",pid:id,newName:name};render();
+    }).catch(function(){view={name:"pin",pid:id,newName:name};render()});
+  } else if(ev.target.id==="pinForm"){
+    var pin=document.getElementById("pinInput").value.trim(),pm=document.getElementById("pinMsg"),pid=view.pid,p=state.profiles[pid];
+    if(!/^[0-9]{4}$/.test(pin)){pm.textContent="The code must be exactly 4 digits.";return}
+    if(p&&p.pin){if(pinHash(pid,pin)!==p.pin){pm.textContent="That code does not match. Try again.";document.getElementById("pinInput").value="";return}}
+    else{if(!p)p=state.profiles[pid]=fix({name:view.newName});p.pin=pinHash(pid,pin);saveLocal();pushProfile(pid)}
+    openProfile(pid);
+  }
+});
+
+/* ---------- boot ---------- */
+function start(saved){
+  loadLocal();
+  if(saved&&saved.state&&!Object.keys(state.profiles).length){state=saved.state;Object.keys(state.profiles).forEach(function(k){fix(state.profiles[k])})}
+  view={name:state.current&&state.profiles[state.current]?"home":"who"};
+  render();connectRemote();
+}
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot)hot.snapshot(function(){return {state:state}});
+if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data||{});
+</script>
+</body>
+</html>
